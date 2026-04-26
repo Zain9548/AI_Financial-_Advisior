@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinAI — Financial Intelligence System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- NOISE OVERLAY -->
+<div class="noise"></div>
+
+<!-- ═══════ LAYOUT ═══════ -->
+<div class="layout">
+
+  <!-- ═══════ SIDEBAR ═══════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <div class="logo-mark">◈</div>
+      <div>
+        <div class="logo-name">FinAI</div>
+        <div class="logo-sub">Intelligence System</div>
+      </div>
+    </div>
+
+    <!-- Nav tabs -->
+    <div class="sidebar-nav">
+      <button class="nav-tab active" data-tab="income">
+        <span class="nav-icon">₹</span>
+        <span>Income & Savings</span>
+      </button>
+      <button class="nav-tab" data-tab="loan">
+        <span class="nav-icon">🏦</span>
+        <span>Loans & Credit</span>
+      </button>
+      <button class="nav-tab" data-tab="expenses">
+        <span class="nav-icon">📊</span>
+        <span>Expense Breakdown</span>
+      </button>
+      <button class="nav-tab" data-tab="trends">
+        <span class="nav-icon">📈</span>
+        <span>Trend Data</span>
+      </button>
+    </div>
+
+    <!-- ── PANEL: Income & Savings ── -->
+    <div class="input-panel active" id="panel-income">
+      <div class="panel-title">Income & Savings</div>
+
+      <div class="input-group">
+        <label>Monthly Income</label>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input type="number" id="monthly_income" placeholder="50,000" value="50000">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+
+      <div class="input-group">
+        <label>Monthly Expenses</label>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input type="number" id="monthly_expenses" placeholder="38,000" value="38000">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+
+      <div class="input-group">
+        <label>Monthly Savings</label>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input type="number" id="savings" placeholder="8,000" value="8000">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+
+      <div class="live-calc" id="liveCalc">
+        <div class="calc-row">
+          <span>Savings Rate</span>
+          <span class="calc-val" id="calcSavRate">16.0%</span>
+        </div>
+        <div class="calc-row">
+          <span>Expense Rate</span>
+          <span class="calc-val" id="calcExpRate">76.0%</span>
+        </div>
+        <div class="calc-row">
+          <span>Surplus / Month</span>
+          <span class="calc-val" id="calcSurplus">₹12,000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Loan & Credit ── -->
+    <div class="input-panel" id="panel-loan">
+      <div class="panel-title">Loans & Credit</div>
+
+      <div class="input-group">
+        <label>Loan Amount</label>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input type="number" id="loan_amount" placeholder="1,50,000" value="150000">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+
+      <div class="input-group">
+        <label>Monthly EMI</label>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input type="number" id="monthly_emi" placeholder="5,000" value="5000">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+
+      <div class="input-group">
+        <label>Interest Rate (%)</label>
+        <div class="input-wrap">
+          <span class="prefix">%</span>
+          <input type="number" id="interest_rate" placeholder="10.5" step="0.1" value="10.5">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+
+      <div class="input-group">
+        <label>Credit Score</label>
+        <div class="input-wrap">
+          <span class="prefix">#</span>
+          <input type="number" id="credit_score" placeholder="680" value="680">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+
+      <!-- Credit score visual -->
+      <div class="credit-visual" id="creditVisual">
+        <div class="credit-track">
+          <div class="credit-fill" id="creditFill"></div>
+          <div class="credit-thumb" id="creditThumb"></div>
+        </div>
+        <div class="credit-labels">
+          <span>Poor</span><span>Fair</span><span>Good</span><span>Excellent</span>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-top:16px">
+        <label>Debt-to-Income Ratio</label>
+        <div class="input-wrap">
+          <span class="prefix">×</span>
+          <input type="number" id="debt_to_income_ratio" placeholder="0.30" step="0.01" value="0.10">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Expense Breakdown ── -->
+    <div class="input-panel" id="panel-expenses">
+      <div class="panel-title">Expense Breakdown</div>
+
+      <div class="expense-total-display" id="expTotalDisplay">
+        <span class="etd-label">Total Tracked</span>
+        <span class="etd-val" id="etdVal">₹0</span>
+      </div>
+
+      <div class="expense-bars" id="expenseBars">
+        <!-- dynamically rendered -->
+      </div>
+
+      <div class="expense-inputs">
+        <div class="input-group compact">
+          <label>🍛 Food</label>
+          <div class="input-wrap"><span class="prefix">₹</span>
+            <input type="number" id="food_expense" value="8000" oninput="updateExpenseBars()">
+          </div>
+        </div>
+        <div class="input-group compact">
+          <label>🏠 Rent</label>
+          <div class="input-wrap"><span class="prefix">₹</span>
+            <input type="number" id="rent_expense" value="12000" oninput="updateExpenseBars()">
+          </div>
+        </div>
+        <div class="input-group compact">
+          <label>🚗 Transport</label>
+          <div class="input-wrap"><span class="prefix">₹</span>
+            <input type="number" id="transport_expense" value="3000" oninput="updateExpenseBars()">
+          </div>
+        </div>
+        <div class="input-group compact">
+          <label>🛍 Shopping</label>
+          <div class="input-wrap"><span class="prefix">₹</span>
+            <input type="number" id="shopping_expense" value="4000" oninput="updateExpenseBars()">
+          </div>
+        </div>
+        <div class="input-group compact">
+          <label>⚡ Bills</label>
+          <div class="input-wrap"><span class="prefix">₹</span>
+            <input type="number" id="bills_expense" value="3500" oninput="updateExpenseBars()">
+          </div>
+        </div>
+        <div class="input-group compact">
+          <label>🏥 Healthcare</label>
+          <div class="input-wrap"><span class="prefix">₹</span>
+            <input type="number" id="healthcare_expense" value="2500" oninput="updateExpenseBars()">
+          </div>
+        </div>
+        <div class="input-group compact">
+          <label>🎬 Entertainment</label>
+          <div class="input-wrap"><span class="prefix">₹</span>
+            <input type="number" id="entertainment_expense" value="3000" oninput="updateExpenseBars()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Trend Data ── -->
+    <div class="input-panel" id="panel-trends">
+      <div class="panel-title">Trend & Derived Data</div>
+
+      <div class="input-group">
+        <label>Expense Ratio (auto)</label>
+        <div class="input-wrap"><span class="prefix">×</span>
+          <input type="number" id="expense_ratio" step="0.01" value="0.76">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+      <div class="input-group">
+        <label>Savings Ratio (auto)</label>
+        <div class="input-wrap"><span class="prefix">×</span>
+          <input type="number" id="savings_ratio" step="0.01" value="0.16">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+      <div class="input-group">
+        <label>Expense Trend</label>
+        <div class="input-wrap"><span class="prefix">↗</span>
+          <input type="number" id="expense_trend" step="0.01" value="0.02">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+      <div class="input-group">
+        <label>Spending Volatility</label>
+        <div class="input-wrap"><span class="prefix">~</span>
+          <input type="number" id="spending_volatility" step="0.01" value="0.05">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+      <div class="input-group">
+        <label>Rolling Avg Expense</label>
+        <div class="input-wrap"><span class="prefix">₹</span>
+          <input type="number" id="rolling_avg_expense" value="36000">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+      <div class="input-group">
+        <label>Avg Monthly Expense</label>
+        <div class="input-wrap"><span class="prefix">₹</span>
+          <input type="number" id="avg_monthly_expense" value="37000">
+        </div>
+        <div class="input-bar"></div>
+      </div>
+
+      <button class="btn-autocalc" onclick="autoCalc()">⚡ Auto-Calculate Ratios</button>
+    </div>
+
+    <!-- Analyze button -->
+    <div class="sidebar-footer">
+      <button class="btn-analyze" id="analyzeBtn" onclick="analyzeFinances()">
+        <span class="btn-icon">◈</span>
+        <span>Run AI Analysis</span>
+        <span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ═══════ MAIN DASHBOARD ═══════ -->
+  <main class="dashboard" id="dashboard">
+
+    <!-- HEADER -->
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Financial Dashboard</h1>
+        <p class="dash-sub">AI-Powered Risk & Intelligence Analysis</p>
+      </div>
+      <div class="header-right">
+        <div class="header-badge">B.Tech Final Year Project</div>
+        <div class="last-updated" id="lastUpdated">—</div>
+      </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-orb"></div>
+      <div class="empty-orb2"></div>
+      <div class="empty-content">
+        <div class="empty-icon">◈</div>
+        <h2>Enter your financial data</h2>
+        <p>Fill in the sidebar fields and click<br><strong>Run AI Analysis</strong> to see your complete financial intelligence report.</p>
+        <div class="empty-features">
+          <span>Risk Detection</span>
+          <span>Expense Forecast</span>
+          <span>Anomaly Alerts</span>
+          <span>AI Insights</span>
+          <span>Scenario Simulation</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="dash-loading" id="dashLoading">
+      <div class="loading-grid">
+        <div class="lg-item" style="--d:0s"></div>
+        <div class="lg-item" style="--d:.1s"></div>
+        <div class="lg-item" style="--d:.2s"></div>
+        <div class="lg-item" style="--d:.3s"></div>
+        <div class="lg-item" style="--d:.4s"></div>
+        <div class="lg-item" style="--d:.5s"></div>
+      </div>
+      <p class="loading-text">Running AI Analysis<span class="dots"></span></p>
+      <p class="loading-sub">Anomaly Detection · Risk Classification · Forecasting</p>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results" id="results">
+
+      <!-- ROW 1: KPI CARDS -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- ROW 2: Score + Risk -->
+      <div class="row-2">
+
+        <!-- Health Score -->
+        <div class="card card-score">
+          <div class="card-header">
+            <div class="card-label">01</div>
+            <h3>Financial Health Score</h3>
+          </div>
+          <div class="score-wrap">
+            <canvas id="gaugeCanvas" width="280" height="160"></canvas>
+            <div class="score-overlay" id="scoreOverlay"></div>
+          </div>
+          <div class="score-breakdown" id="scoreBreakdown"></div>
+        </div>
+
+        <!-- Risk Level -->
+        <div class="card card-risk">
+          <div class="card-header">
+            <div class="card-label">04</div>
+            <h3>Risk Level Detection</h3>
+          </div>
+          <div class="risk-hero" id="riskHero"></div>
+          <canvas id="riskBar" height="160"></canvas>
+        </div>
+
+      </div>
+
+      <!-- ROW 3: Anomaly -->
+      <div class="card card-anomaly">
+        <div class="card-header">
+          <div class="card-label">03</div>
+          <h3>Anomaly Detection</h3>
+          <div class="anomaly-badge" id="anomalyBadge"></div>
+        </div>
+        <div class="anomaly-body">
+          <div class="anomaly-left" id="anomalyLeft"></div>
+          <div class="anomaly-chart-wrap">
+            <canvas id="anomalyDonut" height="240"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 4: Forecast -->
+      <div class="card card-forecast">
+        <div class="card-header">
+          <div class="card-label">02</div>
+          <h3>Expense Forecasting</h3>
+          <div class="forecast-trend" id="forecastTrend"></div>
+        </div>
+        <div class="forecast-stats" id="forecastStats"></div>
+        <canvas id="forecastLine" height="180"></canvas>
+      </div>
+
+      <!-- ROW 5: Projection + Scenario -->
+      <div class="row-2">
+
+        <!-- Projection -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-label">07</div>
+            <h3>Future Projection</h3>
+          </div>
+          <div class="proj-stats" id="projStats"></div>
+          <canvas id="projBar" height="180"></canvas>
+        </div>
+
+        <!-- Scenario -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-label">08</div>
+            <h3>What-If Simulation</h3>
+          </div>
+          <div class="scenario-cards" id="scenarioCards"></div>
+          <canvas id="scenarioRadar" height="180"></canvas>
+        </div>
+
+      </div>
+
+      <!-- ROW 6: Insights -->
+      <div class="card card-insights">
+        <div class="card-header">
+          <div class="card-label">09</div>
+          <h3>Explainable AI Insights</h3>
+        </div>
+        <div class="insights-body" id="insightsBody"></div>
+      </div>
+
+      <!-- ROW 7: Recommendations -->
+      <div class="card card-recs">
+        <div class="card-header">
+          <div class="card-label">05</div>
+          <h3>Recommendation Engine</h3>
+          <div class="rec-count" id="recCount"></div>
+        </div>
+        <div class="recs-grid" id="recsGrid"></div>
+      </div>
+
+    </div><!-- /results -->
+
+  </main>
+</div><!-- /layout -->
+
+<script src="/static/js/dashboard.js"></script>
+
+<!-- ═══════ GEMINI CHATBOT WIDGET ═══════ -->
+<div class="chat-fab" id="chatFab" onclick="toggleChat()">
+  <span class="chat-fab-icon" id="chatFabIcon">💬</span>
+  <div class="chat-fab-badge" id="chatBadge" style="display:none">1</div>
+</div>
+
+<div class="chat-window" id="chatWindow">
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="chat-avatar">
+        <span>✦</span>
+      </div>
+      <div>
+        <div class="chat-title">FinAI Assistant</div>
+        <div class="chat-status" id="chatStatus">
+          <span class="status-dot"></span> Powered by Gemini AI
+        </div>
+      </div>
+    </div>
+    <div class="chat-header-actions">
+      <button class="chat-action-btn" onclick="clearChat()" title="Clear chat">🗑</button>
+      <button class="chat-action-btn" onclick="toggleChat()" title="Close">✕</button>
+    </div>
+  </div>
+
+  <!-- Quick Prompts -->
+  <div class="quick-prompts" id="quickPrompts">
+    <div class="qp-label">Quick Questions</div>
+    <div class="qp-grid">
+      <button class="qp-btn" onclick="quickAsk('What is my financial health score and what does it mean?')">📊 Explain my score</button>
+      <button class="qp-btn" onclick="quickAsk('What are the top 3 things I should do to reduce my financial risk?')">⚡ Reduce risk</button>
+      <button class="qp-btn" onclick="quickAsk('How can I improve my savings rate?')">💰 Improve savings</button>
+      <button class="qp-btn" onclick="quickAsk('Explain anomaly detection in simple words')">🔍 Anomaly detection</button>
+      <button class="qp-btn" onclick="quickAsk('What will my finances look like in 12 months?')">📈 12-month outlook</button>
+      <button class="qp-btn" onclick="quickAsk('How can I improve my credit score?')">🏦 Credit score tips</button>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot">
+      <div class="msg-avatar">✦</div>
+      <div class="msg-bubble">
+        <p>Namaste! 👋 I'm your <strong>FinAI Assistant</strong> powered by Gemini AI.</p>
+        <p style="margin-top:8px">I can help you understand your financial health, explain your risk level, give savings advice, and answer any finance questions in simple Hindi or English.</p>
+        <p style="margin-top:8px;opacity:0.7;font-size:0.78rem">Run the AI Analysis first for personalized answers! 🚀</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="chat-input-area">
+    <div class="chat-input-wrap">
+      <input
+        type="text"
+        id="chatInput"
+        placeholder="Ask anything about your finances..."
+        onkeydown="if(event.key==='Enter' && !event.shiftKey) sendChat()"
+        autocomplete="off"
+      >
+      <button class="chat-send-btn" id="chatSendBtn" onclick="sendChat()">
+        <span>↑</span>
+      </button>
+    </div>
+    <div class="chat-footer-note">FinAI · Gemini 1.5 Flash · Financial AI</div>
+  </div>
+</div>
+
+<script src="/static/js/chatbot.js"></script>
+</body>
+</html>
